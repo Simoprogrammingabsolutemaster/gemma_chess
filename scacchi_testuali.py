@@ -1,4 +1,5 @@
 import chess
+from ollama import generate
 
 board= chess.Board()
 
@@ -24,6 +25,23 @@ def black():
 
 def gemma():
     print("stai sfidando gemma 4 da 4.5B di parametri")
+    chess.Color= False
+    position = board.fen()
+    print (position)
+    ai_move = gemma_run(position)
+    try:
+        board.push_san(ai_move)
+    except:
+        print('\n' + "Mossa illegale")
+        gemma()
+    
+def gemma_run(position):
+    prompt = "You are a chess grandmaster, i'm asking you to analyze this position: " + position + " and give the best move for black in exact chess notation with nothing else attached" 
+    prompt = '"{}"'.format(prompt)
+    response = generate(model="gemma4:e4b", prompt=prompt)
+    print(response.response)
+    return response.response
+
     
 
 def enemy():
